@@ -13,8 +13,7 @@ return new class extends Migration
 {
     Schema::create('bills', function (Blueprint $table) {
         $table->id();
-        $table->foreignId('restaurant_table_id')->nullable()->constrained()->nullOnDelete();
-        $table->foreignId('client_id')->nullable()->constrained()->nullOnDelete();
+        $table->foreignId('customer_id')->nullable()->constrained('customers')->nullOnDelete();
         $table->foreignId('opened_by')->constrained('users');
         $table->foreignId('closed_by')->nullable()->constrained('users');
         $table->enum('status', ['open', 'partially_paid', 'settled', 'force_closed'])->default('open');

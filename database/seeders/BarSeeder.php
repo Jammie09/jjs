@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use App\Models\InventoryCategory;
 use App\Models\InventoryItem;
-use App\Models\RestaurantTable;
+use App\Models\Customer;
 use Spatie\Permission\Models\Role;
 
 class BarSeeder extends Seeder
@@ -17,12 +17,11 @@ class BarSeeder extends Seeder
             Role::firstOrCreate(['name' => $role]);
         }
 
-        // Assign admin role to first user if exists
         $user = \App\Models\User::first();
         if ($user) $user->assignRole('admin');
 
         // Categories
-        $categories = [
+        $cats = [
             ['name' => 'Beer',          'icon' => 'bi-cup'],
             ['name' => 'Spirits',       'icon' => 'bi-droplet'],
             ['name' => 'Wine',          'icon' => 'bi-cup-hot'],
@@ -30,49 +29,51 @@ class BarSeeder extends Seeder
             ['name' => 'Non-Alcoholic', 'icon' => 'bi-cup-straw'],
         ];
 
-        foreach ($categories as $cat) {
+        foreach ($cats as $cat) {
             InventoryCategory::firstOrCreate(
                 ['name' => $cat['name']],
                 ['type' => 'drink', 'icon' => $cat['icon']]
             );
         }
 
-        // Sample items
-        $beer = InventoryCategory::where('name', 'Beer')->first();
+        $beer    = InventoryCategory::where('name', 'Beer')->first();
         $spirits = InventoryCategory::where('name', 'Spirits')->first();
-        $nonAlc = InventoryCategory::where('name', 'Non-Alcoholic')->first();
+        $nonAlc  = InventoryCategory::where('name', 'Non-Alcoholic')->first();
 
         $items = [
-            ['category' => $beer,    'name' => 'Castle Lager',    'price' => 150, 'qty' => 48],
-            ['category' => $beer,    'name' => 'Green Cap',       'price' => 150, 'qty' => 36],
-            ['category' => $beer,    'name' => 'Carlsberg',       'price' => 200, 'qty' => 24],
-            ['category' => $spirits, 'name' => 'Kachasu 200ml',   'price' => 300, 'qty' => 20],
-            ['category' => $spirits, 'name' => 'Malawi Gin',      'price' => 500, 'qty' => 15],
-            ['category' => $spirits, 'name' => 'Jameson 50ml',    'price' => 800, 'qty' => 10],
-            ['category' => $nonAlc,  'name' => 'Coca-Cola',       'price' =>  80, 'qty' => 60],
-            ['category' => $nonAlc,  'name' => 'Fanta Orange',    'price' =>  80, 'qty' => 60],
-            ['category' => $nonAlc,  'name' => 'Water 500ml',     'price' =>  50, 'qty' => 100],
+            [$beer,    'Castle Lager',  150, 48],
+            [$beer,    'Green Cap',     150, 36],
+            [$beer,    'Carlsberg',     200, 24],
+            [$spirits, 'Kachasu 200ml', 300, 20],
+            [$spirits, 'Malawi Gin',    500, 15],
+            [$spirits, 'Jameson 50ml',  800, 10],
+            [$nonAlc,  'Coca-Cola',      80, 60],
+            [$nonAlc,  'Fanta Orange',   80, 60],
+            [$nonAlc,  'Water 500ml',    50, 100],
         ];
 
-        foreach ($items as $item) {
+        foreach ($items as [$cat, $name, $price, $qty]) {
             InventoryItem::firstOrCreate(
-                ['name' => $item['name']],
+                ['name' => $name],
                 [
-                    'inventory_category_id' => $item['category']->id,
-                    'price'           => $item['price'],
-                    'quantity_on_hand' => $item['qty'],
-                    'track_stock'     => true,
-                    'unit'            => 'bottle',
+                    'inventory_category_id' => $cat->id,
+                    'price'                 => $price,
+                    'quantity_on_hand'      => $qty,
+                    'track_stock'           => true,
+                    'unit'                  => 'bottle',
                 ]
             );
         }
 
-        // Bar tables
-        foreach (range(1, 6) as $n) {
-            RestaurantTable::firstOrCreate(
-                ['table_number' => 'B' . $n],
-                ['section' => 'bar', 'capacity' => 4]
-            );
+        // Sample customers
+        $customers = [
+            ['name' => 'Walk-in Customer', 'phone' => null],
+            ['name' => 'John Banda',       'phone' => '0881234567'],
+            ['name' => 'Mary Phiri',       'phone' => '0991234567'],
+        ];
+
+        foreach ($customers as $c) {
+            Customer::firstOrCreate(['name' => $c['name']], $c);
         }
     }
 }
