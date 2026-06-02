@@ -40,7 +40,7 @@
                 <span class="nav-icon"><i class="bi bi-receipt"></i></span>
                 <span class="nav-text">Orders</span>
             </a>
-            <a class="nav-link {{ request()->routeIs('bar.bills') ? 'active' : '' }}" href="{{ route('bar.bills') }}">
+            <a class="nav-link {{ request()->routeIs('bar.bills', 'admin.bills') ? 'active' : '' }}" href="{{ route('admin.bills') }}">
                 <span class="nav-icon"><i class="bi bi-file-earmark-text"></i></span>
                 <span class="nav-text">Bills</span>
             </a>
@@ -55,9 +55,26 @@
                 <span class="nav-icon"><i class="bi bi-bar-chart-line"></i></span>
                 <span class="nav-text">Reports</span>
             </a>
+            <a class="nav-link {{ request()->routeIs('admin.sales') ? 'active' : '' }}" href="{{ route('admin.sales') }}">
+                <span class="nav-icon"><i class="bi bi-graph-up"></i></span>
+                <span class="nav-text">Sales Reconciliation</span>
+            </a>
+            @endif
+
+            @if(auth()->user()->hasRole('admin'))
+            <hr style="border-color: rgba(255,255,255,0.08); margin: 0.5rem 1rem;">
+            <p style="font-size: 0.75rem; text-transform: uppercase; color: rgba(255,255,255,0.5); padding: 0.5rem 1rem; margin: 0;">Admin Tools</p>
+            <a class="nav-link {{ request()->routeIs('admin.users') ? 'active' : '' }}" href="{{ route('admin.users') }}">
+                <span class="nav-icon"><i class="bi bi-person-plus"></i></span>
+                <span class="nav-text">Manage Staff</span>
+            </a>
+            <a class="nav-link {{ request()->routeIs('admin.inventory') ? 'active' : '' }}" href="{{ route('admin.inventory') }}">
+                <span class="nav-icon"><i class="bi bi-tools"></i></span>
+                <span class="nav-text">Manage Inventory</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('bar.staff') ? 'active' : '' }}" href="{{ route('bar.staff') }}">
                 <span class="nav-icon"><i class="bi bi-people"></i></span>
-                <span class="nav-text">Staff</span>
+                <span class="nav-text">Staff List</span>
             </a>
             @endif
         </nav>
@@ -110,6 +127,12 @@
         </nav>
 
         <main class="admin-content container-fluid px-3 px-lg-4 py-4">
+            @isset($header)
+                <div class="page-header mb-4">
+                    {{ $header }}
+                </div>
+            @endisset
+
             @if(session('success'))
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ session('success') }}
